@@ -1,6 +1,6 @@
 # Giza Nosh: Meadows Courier
 
-A bicycle food-delivery game set on the real streets around the Meadows in Edinburgh: Marchmont, Bruntsfield, Tollcross, Sciennes, George Square and Clerk Street. It runs in the browser on desktop and phone. There is no install and no server code.
+A bicycle food-delivery game set on the real streets around the Meadows in Edinburgh: Marchmont, Bruntsfield, Tollcross, Sciennes, George Square and Clerk Street. The ground, building heights, roofs, road widths and tree sizes are measured from the Scottish Government's LiDAR survey. It runs in the browser on desktop and phone. There is no install and no server code.
 
 ## How to play
 
@@ -69,23 +69,40 @@ The game picks **Low** on phones and **Medium** on computers. It also lowers the
 
 | Feature | Source | Tag |
 |---|---|---|
+| Ground levels (hills and slopes) | Scottish Government LiDAR Phase 5 bare-earth model, 0.5 m, captured 2020–21, used on a 4 m grid. The bike slows uphill and speeds up downhill. | measured |
 | Street layout, one-way streets, footpaths, building footprints | OpenStreetMap | measured (mapped) |
-| Building heights | OSM `height` / `building:levels` tags where present, otherwise a 15.5 m default | measured where tagged, estimated otherwise |
+| Building eave and ridge heights | LiDAR surface model, for 2,197 of 2,431 buildings. The rest use OSM height tags or a 15.5 m default. | measured; default estimated |
+| Roof shape | Gabled or hipped from OSM `roof:shape` where mapped (409 buildings). Otherwise chosen from the footprint's proportions. Pitch comes from the measured eave and ridge. | shape estimated; heights measured |
+| Chimney stacks | Placed along ridges and at gables by rule | estimated |
+| Spires and towers | OSM heights where mapped (e.g. Barclay Viewforth spire, 76 m). Others found as tall peaks in the LiDAR. Shapes are simplified. | heights measured |
+| Kerb-to-kerb road widths | Measured from the kerb step in the LiDAR for 250 of 598 streets. The rest use defaults by road type. | measured; default estimated |
+| Cobbles (setts) and paved streets | OSM `surface` tags (95 streets) | measured (mapped) |
+| Cycle lanes and bus lanes | OSM `cycleway` tags | measured (mapped) |
+| Give-way lines, stop lines, yellow lines, parking-bay lines | Placed by rule from junctions, signals and parking sides | estimated |
+| Which sides of a street have parked cars | OSM parking tags (9 streets). Otherwise decided from street type and measured width. | estimated |
+| Shop and restaurant names (signs and the app) | OpenStreetMap names (672). Names are invented only where the map has none. The game is not connected with any of these businesses. | measured (mapped) |
+| Railings and fences | OSM (244). All are drawn as black iron railings. | positions mapped; style estimated |
+| Tree heights and crown sizes | LiDAR canopy, for 3,447 of 3,628 trees | measured |
 | Tree, lamp post, bench, bin, bus stop, post box, phone box, bollard and cabinet positions | OpenStreetMap | measured (mapped) |
 | Traffic-signal and zebra-crossing positions | OpenStreetMap | measured (mapped) |
 | Garden walls and hedges | OpenStreetMap; gaps are opened wherever a path or street crosses them | measured, with gaps estimated |
+| Tollcross clock, Masons' Pillars, Meadows sundial | Positions from OSM. Shapes and heights are simplified. | estimated |
 | Restaurant and café positions and cuisines (about 300) | OpenStreetMap | measured (mapped) |
-| Restaurant names | Invented. Any match with a real business is a coincidence. | invented |
 | Customer addresses (house number and street) | OpenStreetMap address points | measured (mapped) |
 | Customer names and orders | Invented | invented |
-| Parked cars | Placed by rule on one-way and wider residential streets | invented |
+| Parked cars | Placed by rule | invented |
 | Traffic-light timings (40 s cycle) and traffic behaviour | Rule of thumb | invented |
 | Bus colours | Generic madder and white, no logos | invented |
 | Arthur's Seat and the Castle on the skyline | Stylised shapes at their real compass bearings | estimated |
 | Sun path and dusk timing | A late-April evening, as in the Meadows 3D model | estimated |
-| Bike physics | Pedal power, air drag, rolling resistance by surface, tyre grip, and leaning into turns. Rider power is set higher than a typical commuter's, to make it fun. | estimated |
+| Bike physics | Pedal power, air drag, rolling resistance by surface, tyre grip, leaning into turns, and gravity on slopes. Rider power is set higher than a typical commuter's, to make it fun. | estimated |
 | E-bike assist cut-off at 15.5 mph | UK electrically assisted pedal cycle limit | stated in UK rules |
 | Giza Nosh brand | Invented | invented |
+
+**Not modelled yet:**
+
+- Bay windows, dormers and individual facade details. The map data and LiDAR don't record them, so they would need street photos.
+- The Jawbone arch. It isn't in the map data and I haven't checked whether it is currently standing.
 
 The pause menu follows the general layout of a modern open-world game's pause screen: a map-first view, tabs along the top and a status card. It uses no logos, artwork or fonts from any real game.
 
@@ -102,6 +119,7 @@ The pause menu follows the general layout of a modern open-world game's pause sc
 - night lighting
 - every pause-menu tab
 - the game-over screen
+- riding up Bruntsfield Place: the bike reads the measured slope (about 2.5–3.5%) and gravity acts against it
 - no script errors
 
 **Not tested:**
@@ -117,10 +135,13 @@ The `source` folder holds the parts the game is built from:
 
 - `src/*.js`: game code, in load order
 - `build.sh`: joins `src/*.js` into `game.js`
-- `game_extract.py`: makes `city-data.js` from an OpenStreetMap export
+- `game_extract.py`: makes `city-data.js` from an OpenStreetMap export, merging the LiDAR results
+- `lidar_extract.py`: reads only the needed parts of the Scottish LiDAR Phase 5 tiles (NT27SW and NT27SE) from the open bucket `srsp-open-data` (no account needed)
+- `kerbs_lib.py`: finds kerb lines in the 0.5 m ground model to measure road widths
 
 ## Credits
 
 - Map data © OpenStreetMap contributors, available under the Open Database Licence (ODbL). The credit stays on screen at all times.
+- Height data: LiDAR for Scotland Phase 5 (DTM and DSM). Crown copyright Scottish Government and Fugro (2021), Open Government Licence v3.0.
 - 3D engine: three.js r149 (MIT licence).
 - All sound is synthesised in the browser. No audio files are used.
